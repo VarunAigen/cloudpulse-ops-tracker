@@ -28,29 +28,92 @@ Small engineering teams often track service ownership in one doc, deployment tag
 ### Folder Layout
 
 ```text
+├── .gitignore
+├── .vscode/
+│   └── extensions.json
 ├── package.json
+├── README.md
+├── docs/
+│   └── screenshots/
+│       └── overview.png
 ├── client/
-│   ├── src/
-│   │   ├── api/http.js
-│   │   ├── components/
-│   │   ├── context/AuthContext.jsx
-│   │   ├── pages/
-│   │   ├── utils/formatters.js
-│   │   └── tests/App.test.jsx
-│   └── vite.config.js
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── main.jsx
+│       ├── index.css
+│       ├── api/
+│       │   └── http.js
+│       ├── components/
+│       │   ├── Layout.jsx
+│       │   ├── Modal.jsx
+│       │   ├── ProtectedRoute.jsx
+│       │   └── StatusBadge.jsx
+│       ├── context/
+│       │   └── AuthContext.jsx
+│       ├── pages/
+│       │   ├── DashboardPage.jsx
+│       │   ├── DeploymentsPage.jsx
+│       │   ├── IncidentDetailPage.jsx
+│       │   ├── IncidentsPage.jsx
+│       │   ├── LoginPage.jsx
+│       │   ├── RegisterPage.jsx
+│       │   ├── ServiceDetailPage.jsx
+│       │   └── ServicesPage.jsx
+│       ├── tests/
+│       │   ├── App.test.jsx
+│       │   └── setup.js
+│       └── utils/
+│           └── formatters.js
 └── server/
+    ├── .env.example
+    ├── eslint.config.js
+    ├── package.json
+    ├── vitest.config.js
     ├── src/
-    │   ├── config/
-    │   ├── controllers/
-    │   ├── middleware/
-    │   ├── models/
-    │   ├── routes/
-    │   ├── utils/
-    │   ├── validators/
     │   ├── app.js
     │   ├── server.js
-    │   └── seed.js
+    │   ├── seed.js
+    │   ├── config/
+    │   │   ├── db.js
+    │   │   └── env.js
+    │   ├── controllers/
+    │   │   ├── authController.js
+    │   │   ├── dashboardController.js
+    │   │   ├── deploymentController.js
+    │   │   ├── incidentController.js
+    │   │   └── serviceController.js
+    │   ├── middleware/
+    │   │   ├── auth.js
+    │   │   ├── errorHandler.js
+    │   │   └── validate.js
+    │   ├── models/
+    │   │   ├── Deployment.js
+    │   │   ├── Incident.js
+    │   │   ├── Service.js
+    │   │   └── User.js
+    │   ├── routes/
+    │   │   ├── authRoutes.js
+    │   │   ├── dashboardRoutes.js
+    │   │   ├── deploymentRoutes.js
+    │   │   ├── incidentRoutes.js
+    │   │   └── serviceRoutes.js
+    │   ├── utils/
+    │   │   ├── AppError.js
+    │   │   └── ownership.js
+    │   └── validators/
+    │       ├── authValidator.js
+    │       ├── deploymentValidator.js
+    │       ├── incidentValidator.js
+    │       └── serviceValidator.js
     └── tests/
+        ├── auth.test.js
+        ├── ops.test.js
+        └── setup.js
 ```
 
 ## Setup & Installation
@@ -112,7 +175,7 @@ npm run lint
 
 ## Screenshots
 
-> Add screenshots captured from your running app in `docs/screenshots/` before final submission.
+![CloudPulse Overview](docs/screenshots/overview.png)
 
 ## AI Development Experience (Code0 VS Code Extension)
 
