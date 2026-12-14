@@ -19,6 +19,13 @@ export function errorHandler(err, _req, res, _next) {
   } else if (err.name === 'CastError') {
     statusCode = 400;
     message = `Invalid value for ${err.path}`;
+  } else if (
+    err instanceof SyntaxError &&
+    err.status === 400 &&
+    ('body' in err || err.type === 'entity.parse.failed')
+  ) {
+    statusCode = 400;
+    message = 'Malformed JSON request body';
   } else if (err.code === 11000) {
     statusCode = 409;
     const duplicateFields = Object.keys(err.keyPattern || {});

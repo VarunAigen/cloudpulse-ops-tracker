@@ -78,4 +78,14 @@ describe('Auth & Health API', () => {
     const res = await request(app).get('/api/auth/me');
     expect(res.status).toBe(401);
   });
+
+  it('returns 400 for malformed JSON body on POST /api/auth/login', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email":');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toBe('Malformed JSON request body');
+  });
 });
