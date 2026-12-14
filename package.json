@@ -1,0 +1,16 @@
+{
+  "name": "cloudpulse-ops-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MERN Cloud Service, Deployment & Incident Tracker",
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "test:server": "cd server && npm test",
+    "test:client": "cd client && npm test",
+    "test": "cd server && npm test && cd ../client && npm test",
+    "lint": "cd server && npm run lint && cd ../client && npm run lint",
+    "seed": "cd server && npm run seed"
+  }
+}
