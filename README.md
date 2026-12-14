@@ -116,10 +116,10 @@ npm run lint
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-> Replace the rows below with the 3–5 tasks you executed using the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0), what you independently verified, and the final result.
+Used the [CodeZero / Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) across both Agent and Ask modes during development and testing:
 
 | # | Development Task | How Code0 Helped | What Was Independently Verified | Final Outcome |
 | --- | --- | --- | --- | --- |
-| 1 | _Task 1_ | _Prompt & Code0 suggestion_ | _Checks & edge cases verified_ | _Result_ |
-| 2 | _Task 2_ | _Prompt & Code0 suggestion_ | _Checks & edge cases verified_ | _Result_ |
-| 3 | _Task 3_ | _Prompt & Code0 suggestion_ | _Checks & edge cases verified_ | _Result_ |
+| 1 | Deployment `environment` filter & integration tests (`deploymentController.js`, `ops.test.js`) | Added `SERVICE_ENVIRONMENTS` validation and `?environment=` filtering in `listDeployments`, plus multi-environment and invalid-value test cases. | Inspected `git diff`; confirmed Code0 initially asserted `body.message` instead of `body.error.message` and fixed the assertion to match `errorHandler.js`. Ran `npm run lint` and `npm run test:server` (10/10 passing). | Merged (`e9999c8`); filtering and 400 error responses verified. |
+| 2 | `ServicesPage` empty-state UI test (`App.test.jsx`) | Generated a Vitest + React Testing Library test mocking `/api/services` returning `[]`. | Caught that Code0's snippet omitted the `ServicesPage` import and wrapped the component in `AuthProvider`, which triggers an extra `/api/auth/me` fetch that consumes `mockResolvedValueOnce`. Added the import, rendered `ServicesPage` directly inside `MemoryRouter`, and ran `npm run test:client`. | All 5 client tests passing. |
+| 3 | Malformed JSON body error handling (`errorHandler.js`, `auth.test.js`) | Generated the `SyntaxError` (`err.status === 400` and `'body' in err` / `entity.parse.failed`) branch in `errorHandler.js` and added a Supertest broken-JSON test in `auth.test.js`. | Caught and corrected a fallback-string regression in the Mongo `11000` duplicate-key branch introduced during the rewrite, then ran `npm run lint` and `npm test` (11 server + 5 client tests). | Invalid JSON now returns HTTP 400 `{ success: false, error: { message: 'Malformed JSON request body' } }`. |
