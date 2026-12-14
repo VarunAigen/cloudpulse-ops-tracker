@@ -7,6 +7,7 @@ import { DashboardPage } from '../pages/DashboardPage.jsx';
 import { IncidentDetailPage } from '../pages/IncidentDetailPage.jsx';
 import { LoginPage } from '../pages/LoginPage.jsx';
 import { ServiceDetailPage } from '../pages/ServiceDetailPage.jsx';
+import { ServicesPage } from '../pages/ServicesPage.jsx';
 
 describe('CloudPulse Frontend Workflows', () => {
   afterEach(() => {
@@ -210,5 +211,27 @@ describe('CloudPulse Frontend Workflows', () => {
     expect(await screen.findByText('checkout-api')).toBeInTheDocument();
     expect(screen.getByText('Orders')).toBeInTheDocument();
     expect(screen.getByText('v3.4.2')).toBeInTheDocument();
+  });
+
+  it('renders empty state when no services match filters', async () => {
+    localStorage.setItem('cloudpulse_token', 'fake-jwt-token');
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true, data: { services: [] } }),
+    });
+
+    render(
+      <MemoryRouter>
+        <ServicesPage />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByText(
+        'No services match your filters. Register a service to start tracking.'
+      )
+    ).toBeInTheDocument();
   });
 });
