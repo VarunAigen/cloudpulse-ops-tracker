@@ -1,0 +1,125 @@
+# CloudPulse
+
+A MERN (`MongoDB`, `Express.js`, `React.js`, `Node.js`) tracker for managing cloud services, release deployments, and incident triage timelines.
+
+## Why This Exists
+
+Small engineering teams often track service ownership in one doc, deployment tags in CI logs, and active outages in chat threads. CloudPulse connects those three records in one authenticated workspace:
+
+- **Service Inventory (`/services`, `/services/:id`)**: Track services per environment (`production`, `staging`, `development`), owner team, SLA uptime target, repo URL, health status, and open incident count. Clicking a service opens its metadata, health toggle, recent deployments, and linked incidents.
+- **Deployments (`/deployments`)**: Log release versions, commit SHAs, and outcomes (`success`, `failed`, `rolled_back`), mark releases as rolled back, or file an incident pre-filled from a failed deployment.
+- **Incident Triage (`/incidents`, `/incidents/:id`)**: Filter and paginate incidents by status, severity, service, or search text. Each incident has a dedicated detail view with state transitions (`open` -> `investigating` -> `mitigated` -> `resolved`), automatic `resolvedAt` tracking for MTTR, and an investigation timeline.
+- **Overview (`/`)**: Aggregates service health distribution, active/critical incidents, MTTR, and recent deployments.
+
+## Tech Stack
+
+- **Backend**: Node.js 22, Express 5, Mongoose 9, Zod 4, `jsonwebtoken`, `bcryptjs`, `helmet`, `cors`, `morgan`
+- **Database**: MongoDB (local MongoDB Server or MongoDB Atlas) + `mongodb-memory-server` for isolated tests
+- **Frontend**: React 19, Vite 6, React Router 7, `lucide-react`, custom CSS
+- **Testing & Linting**: Vitest, Supertest, React Testing Library, ESLint
+
+## Architecture
+
+- `server/src/app.js` configures middleware and mounts `/api/health`, `/api/auth`, `/api/services`, `/api/incidents`, `/api/deployments`, and `/api/dashboard` without binding a port so Supertest can import `app` directly.
+- Every service, incident, and deployment query is scoped by `userId` from the verified JWT (`requireAuth` middleware), and cross-entity references (`serviceId` on incidents/deployments) verify ownership before write.
+- Deleting a service cascades cleanup of its linked incidents and deployments.
+- Request payloads and Mongo `ObjectId` route parameters are validated via shared Zod and Mongoose ID middleware before reaching controllers.
+
+### Folder Layout
+
+```text
+├── package.json
+├── client/
+│   ├── src/
+│   │   ├── api/http.js
+│   │   ├── components/
+│   │   ├── context/AuthContext.jsx
+│   │   ├── pages/
+│   │   ├── utils/formatters.js
+│   │   └── tests/App.test.jsx
+│   └── vite.config.js
+└── server/
+    ├── src/
+    │   ├── config/
+    │   ├── controllers/
+    │   ├── middleware/
+    │   ├── models/
+    │   ├── routes/
+    │   ├── utils/
+    │   ├── validators/
+    │   ├── app.js
+    │   ├── server.js
+    │   └── seed.js
+    └── tests/
+```
+
+## Setup & Installation
+
+### 1. Install Dependencies
+
+```bash
+npm run install:all
+```
+
+### 2. Configure Environment Variables
+
+Create `server/.env` from `server/.env.example`:
+
+```bash
+cp server/.env.example server/.env
+```
+
+Set `MONGO_URI` (local MongoDB or Atlas) and `JWT_SECRET`:
+
+```env
+PORT=5000
+NODE_ENV=development
+MONGO_URI=mongodb://127.0.0.1:27017/cloudpulse
+JWT_SECRET=replace-with-a-random-secret-at-least-32-chars
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+```
+
+### 3. Seed Sample Data (Optional)
+
+```bash
+npm run seed
+```
+
+Seeds `demo@cloudpulse.dev` / `DemoPass123!` with 4 services, 4 deployments, and 2 incidents (also selectable via the **Fill seeded demo credentials** button on `/login`).
+
+## Running Locally
+
+Start backend and frontend in separate terminals:
+
+```bash
+npm run dev:server   # API at http://localhost:5000
+npm run dev:client   # UI at http://localhost:5173
+```
+
+### Tests & Linting
+
+```bash
+npm test   # Server integration tests (mongodb-memory-server) + Client Vitest suite
+npm run lint
+```
+
+## Known Limitations
+
+- Records are scoped per user (`userId`) rather than multi-member shared teams.
+- Dashboard and detail pages update on navigation or mutations rather than WebSocket push.
+- Incidents are created manually or from failed deployments rather than ingested from external webhook alerts.
+
+## Screenshots
+
+> Add screenshots captured from your running app in `docs/screenshots/` before final submission.
+
+## AI Development Experience (Code0 VS Code Extension)
+
+> Replace the rows below with the 3–5 tasks you executed using the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0), what you independently verified, and the final result.
+
+| # | Development Task | How Code0 Helped | What Was Independently Verified | Final Outcome |
+| --- | --- | --- | --- | --- |
+| 1 | _Task 1_ | _Prompt & Code0 suggestion_ | _Checks & edge cases verified_ | _Result_ |
+| 2 | _Task 2_ | _Prompt & Code0 suggestion_ | _Checks & edge cases verified_ | _Result_ |
+| 3 | _Task 3_ | _Prompt & Code0 suggestion_ | _Checks & edge cases verified_ | _Result_ |
