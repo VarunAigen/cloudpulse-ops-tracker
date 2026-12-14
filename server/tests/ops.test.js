@@ -163,4 +163,87 @@ describe('Services, Incidents, Deployments & Dashboard API', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(depAfter.body.data.deployments).toHaveLength(0);
   });
+
+  it('filters deployments by environment and rejects invalid environment values', async () => {
+    const { token } = await createAuthenticatedUser();
+
+    // Create services in different environments
+    const prodSvc = await request(app)
+      .post('/api/services')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'prod-api',
+        environment: 'production',
+        ownerTeam: 'Backend',
+        healthStatus: 'healthy',
+      });
+    const stagingSvc = await request(app)
+      .post('/api/services')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'staging-api',
+        environment: 'staging',
+        ownerTeam: 'Backend',
+        healthStatus: 'healthy',
+      });
+    const devSvc = await request(app)
+      .post('/api/services')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'dev-api',
+        environment: 'development',
+        ownerTeam: 'Backend',
+        healthStatus: 'healthy',
+      });
+
+    const prodServiceId = prodSvc.body.data.service._id;
+    const stagingServiceId = stagingSvc.body.data.service._id;
+    const devServiceId = devSvc.body.data.service._id;
+
+    // Create deployments in each environment
+    await request(app)
+      .post('/api/deployments')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ serviceId: prodServiceId, version: 'v1.0.0', commitSha: 'aaa', environment: 'production', status: 'success' });
+    await request(app)
+      .post('/api/deployments')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ serviceId: stagingServiceId, version: 'v1.0.0', commitSha: 'bbb', environment: 'staging', status: 'success' });
+    await request(app)
+      .post('/api/deployments')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ serviceId: devServiceId, version: 'v1.0.0', commitSha: 'ccc', environment: 'development', status: 'success' });
+
+    // Filter by environment=staging should return only staging deployments
+    const stagingFilter = await request(app)
+      .get('/api/deployments?environment=staging')
+      .set('Authorization', `Bearer ${token}`);
+    expect(stagingFilter.status).toBe(200);
+    expect(stagingFilter.body.data.deployments).toHaveLength(1);
+    expect(stagingFilter.body.data.deployments[0].environment).toBe('staging');
+
+    // Filter by environment=production should return only production deployments
+    const prodFilter = await request(app)
+      .get('/api/deployments?environment=production')
+      .set('Authorization', `Bearer ${token}`);
+    expect(prodFilter.status).toBe(200);
+    expect(prodFilter.body.data.deployments).toHaveLength(1);
+    expect(prodFilter.body.data.deployments[0].environment).toBe('production');
+
+    // Filter by environment=development should return only development deployments
+    const devFilter = await request(app)
+      .get('/api/deployments?environment=development')
+      .set('Authorization', `Bearer ${token}`);
+    expect(devFilter.status).toBe(200);
+    expect(devFilter.body.data.deployments).toHaveLength(1);
+    expect(devFilter.body.data.deployments[0].environment).toBe('development');
+
+    // Invalid environment value should return 400
+    const invalidFilter = await request(app)
+      .get('/api/deployments?environment=invalid-env')
+      .set('Authorization', `Bearer ${token}`);
+    expect(invalidFilter.status).toBe(400);
+    expect(invalidFilter.body.success).toBe(false);
+    expect(invalidFilter.body.error.message).toContain('Invalid environment');
+  });
 });

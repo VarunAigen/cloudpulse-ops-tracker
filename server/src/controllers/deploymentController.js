@@ -1,10 +1,11 @@
 import mongoose from 'mongoose';
 import { Deployment } from '../models/Deployment.js';
+import { SERVICE_ENVIRONMENTS } from '../models/Service.js';
 import { AppError } from '../utils/AppError.js';
 import { assertOwnedService } from '../utils/ownership.js';
 
 export async function listDeployments(req, res) {
-  const { serviceId, status } = req.query;
+  const { serviceId, status, environment } = req.query;
   const filter = { userId: req.user._id };
 
   if (serviceId) {
@@ -15,6 +16,12 @@ export async function listDeployments(req, res) {
   }
   if (status) {
     filter.status = status;
+  }
+  if (environment) {
+    if (!SERVICE_ENVIRONMENTS.includes(environment)) {
+      throw new AppError('Invalid environment filter', 400);
+    }
+    filter.environment = environment;
   }
 
   const deployments = await Deployment.find(filter)
@@ -63,10 +70,9 @@ export async function updateDeployment(req, res) {
 }
 
 export async function deleteDeployment(req, res) {
-  const deployment = await Deployment.findOneAndDelete({
-    _id: req.params.id,
-    userId: req.user._id,
-  });
+  const deployment = await Deployment.findOneAndDelete(
+    { _id: req.params.id, userId: req.user._id },
+  );
 
   if (!deployment) {
     throw new AppError('Deployment not found', 404);
